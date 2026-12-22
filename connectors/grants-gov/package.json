@@ -1,0 +1,13 @@
+{
+  "name": "@grantpilot/grants-gov-connector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Grants.gov (search2 / fetchOpportunity) connector for GrantPilot. Zero runtime dependencies.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "main": "src/index.mjs",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

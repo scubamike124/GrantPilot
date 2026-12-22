@@ -1,0 +1,5 @@
+{"errorcode":0,"msg":"Webservice Succeeds","token":"synthetic","data":{"hitCount":5,"startRecord":0,"oppHits":[
+ {"id":"900001","number":"SYN-ED-26-001","title":"STEM Education Access Initiative","agencyCode":"SYN-ED","agency":"Synthetic Department of Education","openDate":"11/01/2026","closeDate":"01/15/2027","oppStatus":"posted","docType":"synopsis","cfdaList":["84.999"]},
+ {"id":"900002","number":"SYN-ED-26-002","title":"Rural Literacy Pilot (expired)","agencyCode":"SYN-ED","agency":"Synthetic Department of Education","openDate":"09/01/2026","closeDate":"12/01/2026","oppStatus":"posted","docType":"synopsis","cfdaList":["84.998"]},
+ {"id":"900003","number":"SYN-HHS-26-003","title":"Community Health Navigator Awards","agencyCode":"SYN-HHS","agency":"Synthetic Health Agency","openDate":"10/15/2026","closeDate":"","oppStatus":"posted","docType":"synopsis","cfdaList":[]}
+]}}
