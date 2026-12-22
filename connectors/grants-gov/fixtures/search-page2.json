@@ -1,0 +1,4 @@
+{"errorcode":0,"msg":"Webservice Succeeds","token":"synthetic","data":{"hitCount":5,"startRecord":3,"oppHits":[
+ {"id":"900004","number":"SYN-ED-26-001","title":"STEM Education Access Initiative","agencyCode":"SYN-ED","agency":"Synthetic Department of Education","openDate":"08/01/2026","closeDate":"","oppStatus":"forecasted","docType":"forecast","cfdaList":["84.999"]},
+ {"id":"900005","number":"SYN-NSF-26-005","title":"Computing Research Seed Grants","agencyCode":"SYN-NSF","agency":"Synthetic Science Foundation","openDate":"12/01/2026","closeDate":"12/28/2026","oppStatus":"posted","docType":"synopsis","cfdaList":["47.999"]}
+]}}
