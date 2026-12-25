@@ -1,4 +1,5 @@
-// Date helpers. Grants.gov returns dates as MM/DD/YYYY with no time zone.
+// Date helpers. Grants.gov search hits carry dates as MM/DD/YYYY with no time zone;
+// detail payloads use "Mon DD, YYYY 12:00:00 AM EST" (see parseDateParts).
 // Federal closing times are Eastern; we treat a bare date as end of that day
 // in America/New_York and flag the time as unverified (the exact hour lives in
 // the opportunity package / NOFO, not in the search payload).
@@ -21,7 +22,15 @@ function validYmd(y, m, d) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
-/** Parse MM/DD/YYYY (primary) or YYYY-MM-DD. Returns {y,m,d} or null. Never guesses. */
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+/**
+ * Parse the calendar date out of the formats Grants.gov really sends. Returns {y,m,d} or null. Never guesses.
+ *   search2 hits:            "01/11/2027"
+ *   fetchOpportunity:        "Jan 11, 2027 12:00:00 AM EST"  and  "2027-01-11-00-00-00" (the *Str twins)
+ *   package dates / our own: "2027-01-11"
+ * Only the date is taken: upstream sends midnight with an Eastern zone label, i.e. a date, not a closing time.
+ */
 export function parseDateParts(value) {
   if (typeof value !== "string") return null;
   const s = value.trim();
@@ -30,10 +39,15 @@ export function parseDateParts(value) {
     const [mo, d, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
     return validYmd(y, mo, d) ? { y, m: mo, d } : null;
   }
-  m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/.exec(s);
+  m = /^(\d{4})-(\d{2})-(\d{2})(?:[T \-].*)?$/.exec(s);
   if (m) {
     const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
     return validYmd(y, mo, d) ? { y, m: mo, d } : null;
+  }
+  m = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})(?:\D.*)?$/.exec(s);
+  if (m) {
+    const [mo, d, y] = [MONTHS[m[1].toLowerCase()], Number(m[2]), Number(m[3])];
+    return mo && validYmd(y, mo, d) ? { y, m: mo, d } : null;
   }
   return null;
 }

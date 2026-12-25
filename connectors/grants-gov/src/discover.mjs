@@ -29,6 +29,7 @@ export async function discover({ client, query = {}, filters = {}, now = new Dat
   result.truncated = page.truncated;
 
   let records = dedupe(page.hits.map((h) => normalizeHit(h, null, now)).filter(Boolean));
+  const rawHit = new Map(page.hits.map((h) => [String(h?.id ?? "").trim(), h]));
 
   if (enrichDetails) {
     const targets = records.filter((r) => isOpen(r, now) || r.source_status === "forecasted").slice(0, detailLimit);
@@ -36,9 +37,9 @@ export async function discover({ client, query = {}, filters = {}, now = new Dat
       try {
         const detail = await client.fetchDetail(r.external_id);
         const idx = records.findIndex((x) => x.opportunity_id === r.opportunity_id);
-        const prov = records[idx].provenance;
-        const merged = normalizeHit({ id: r.external_id, number: r.source_native_id, title: r.title, agency: r.funder_name, agencyCode: r.funder_code, openDate: r.posted_date, closeDate: r.deadline_date, oppStatus: r.source_status, docType: r.document_type, cfdaList: r.aln_list }, detail, now);
-        records[idx] = { ...merged, provenance: prov };
+        // Re-normalise the original hit with its detail; keep what de-duplication merged.
+        const merged = normalizeHit(rawHit.get(r.external_id), detail, now);
+        records[idx] = { ...merged, provenance: records[idx].provenance, source_links: records[idx].source_links };
       } catch (e) {
         result.errors.push({ stage: "detail", external_id: r.external_id, kind: e?.kind ?? "upstream_unavailable", message: String(e?.message ?? e) });
         result.outcome = "partial";

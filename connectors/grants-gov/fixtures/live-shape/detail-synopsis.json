@@ -1,0 +1,61 @@
+{
+ "errorcode": 0,
+ "msg": "Webservice Succeeds",
+ "data": {
+  "id": 334326,
+  "revision": 46,
+  "opportunityNumber": "21-595",
+  "opportunityTitle": "Tribal Colleges and Universities Program (TCUP)",
+  "owningAgencyCode": "NSF",
+  "docType": "synopsis",
+  "ost": "POSTED",
+  "synopsis": {
+   "opportunityId": 334326,
+   "agencyCode": "NSF",
+   "synopsisDesc": "<p>The Tribal Colleges and Universities Program (TCUP) provides awards to federally recognized<sup>1 </sup> Tribal Colleges and Universities, Alaska Native-serving institutions, and Native Hawaiian-serving institutions to promote high quality science (including sociology, psychology, anthropology, linguistics, economics and bioeconomics, statistics, and other social and behavioral sciences; natural sciences; ...",
+   "responseDate": "Jan 11, 2027 12:00:00 AM EST",
+   "responseDateDesc": "Small Grants for Research (SGR)",
+   "responseDateStr": "2027-01-11-00-00-00",
+   "postingDate": "Jun 24, 2021 12:00:00 AM EDT",
+   "postingDateStr": "2021-06-24-00-00-00",
+   "archiveDate": "Nov 13, 2027 12:00:00 AM EST",
+   "archiveDateStr": "2027-11-13-00-00-00",
+   "costSharing": false,
+   "numberOfAwards": "55",
+   "estimatedFunding": "10799836",
+   "estimatedFundingFormatted": "10,799,836",
+   "awardCeiling": "3500000",
+   "awardCeilingFormatted": "3,500,000",
+   "awardFloor": "100000",
+   "awardFloorFormatted": "100,000",
+   "applicantEligibilityDesc": "*Who May Submit Proposals: Proposals may only be submitted by the following:\n  -Organizations eligible to submit TCUP proposals are federally recognized Tribal Colleges and Universities, Alaska Native-serving institutions and Native Hawaiian-serving institutions. Multiple campuses of one university system are normally encouraged to consider collaborative&nbsp;submissions. Executive Order 13021 defines Tribal ...",
+   "applicantTypes": [
+    {
+     "id": "25",
+     "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+    }
+   ],
+   "fundingInstruments": [
+    {
+     "id": "G",
+     "description": "Grant"
+    }
+   ],
+   "fundingActivityCategories": [
+    {
+     "id": "ST",
+     "description": "Science and Technology and other Research and Development"
+    }
+   ],
+   "fundingDescLinkUrl": "http://www.nsf.gov/publications/pub_summ.jsp?ods_key=nsf21595"
+  },
+  "opportunityPkgs": [
+   {
+    "opportunityNumber": "21-595",
+    "openingDate": "2021-06-24",
+    "closingDate": "2027-01-11",
+    "gracePeriod": 7
+   }
+  ]
+ }
+}

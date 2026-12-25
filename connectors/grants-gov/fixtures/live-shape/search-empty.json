@@ -1,0 +1,11 @@
+{
+ "errorcode": 0,
+ "msg": "Webservice Succeeds",
+ "data": {
+  "hitCount": 0,
+  "startRecord": 0,
+  "oppHits": [],
+  "suggestion": "",
+  "errorMsgs": []
+ }
+}

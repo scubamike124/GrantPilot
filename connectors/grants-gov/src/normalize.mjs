@@ -1,5 +1,5 @@
 import { parseDateParts, toIsoDate, easternEndOfDay } from "./dates.mjs";
-import { stripHtml, parseAmount } from "./text.mjs";
+import { stripHtml, cleanText, parseAmount } from "./text.mjs";
 import { normalizeApplicantTypes } from "./eligibility.mjs";
 
 export const PROVIDER = "grants.gov";
@@ -21,9 +21,14 @@ export function normalizeHit(hit, detail = null, retrievedAt = new Date()) {
   const externalId = String(hit?.id ?? "").trim();
   if (!externalId) return null;
 
-  const syn = detail?.synopsis ?? detail?.forecast ?? null;
-  const closeParts = parseDateParts(hit.closeDate) ?? parseDateParts(syn?.responseDate);
-  const openParts = parseDateParts(hit.openDate) ?? parseDateParts(syn?.postingDate);
+  // A posted opportunity has `synopsis`; a forecasted one has `forecast` with its own field names.
+  const synopsis = detail?.synopsis ?? null;
+  const forecast = synopsis ? null : (detail?.forecast ?? null);
+  const syn = synopsis ?? forecast;
+  const firstDate = (...values) => values.map(parseDateParts).find(Boolean) ?? null;
+  // A forecast only has ESTIMATED dates. They are reported as estimates and never become a deadline.
+  const closeParts = firstDate(hit.closeDate, synopsis?.responseDate, synopsis?.responseDateStr);
+  const openParts = firstDate(hit.openDate, syn?.postingDate, syn?.postingDateStr);
   const deadline = easternEndOfDay(closeParts);
   const applicantTypes = normalizeApplicantTypes(syn?.applicantTypes);
 
@@ -32,11 +37,11 @@ export function normalizeHit(hit, detail = null, retrievedAt = new Date()) {
     source_connector_id: PROVIDER,
     source_native_id: hit.number ? String(hit.number) : null,
     external_id: externalId,
-    title: hit.title ? String(hit.title).trim() : null,
-    funder_name: hit.agency ?? hit.agencyName ?? null,
+    title: cleanText(hit.title == null ? null : String(hit.title)),
+    funder_name: cleanText(hit.agency ?? hit.agencyName ?? null),
     funder_code: hit.agencyCode ?? null,
     funder_type: "FEDERAL",
-    description: syn ? stripHtml(syn.synopsisDesc) : null,
+    description: syn ? stripHtml(syn.synopsisDesc ?? syn.forecastDesc) : null,
     eligibility_raw_text: syn ? stripHtml(syn.applicantEligibilityDesc) : null,
     applicant_types: applicantTypes,
     award_floor: syn ? parseAmount(syn.awardFloor) : null,
@@ -48,6 +53,11 @@ export function normalizeHit(hit, detail = null, retrievedAt = new Date()) {
     application_deadline: deadline ? deadline.toISOString() : null,
     deadline_time_verified: false,
     deadline_type: closeParts ? "FIXED" : "UNSPECIFIED",
+    // The funder's own words about the deadline, e.g. "Proposals accepted anytime" on the
+    // far-future (2076) close dates, or the closing hour. Plain text; null when not given.
+    deadline_note: cleanText(synopsis?.responseDateDesc ?? forecast?.estApplicationResponseDateDesc ?? null),
+    estimated_deadline_date: forecast ? toIsoDate(firstDate(forecast.estApplicationResponseDate, forecast.estApplicationResponseDateStr)) : null,
+    estimated_post_date: forecast ? toIsoDate(firstDate(forecast.estSynopsisPostingDate, forecast.estSynopsisPostingDateStr)) : null,
     source_status: String(hit.oppStatus ?? "").toLowerCase() || null,
     document_type: hit.docType ?? null,
     aln_list: Array.isArray(hit.cfdaList) ? hit.cfdaList.map(String) : [],

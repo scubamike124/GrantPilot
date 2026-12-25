@@ -1,0 +1,58 @@
+{
+ "errorcode": 0,
+ "msg": "Webservice Succeeds",
+ "data": {
+  "id": 364435,
+  "revision": 0,
+  "opportunityNumber": "ED-GRANTS-121826-002",
+  "opportunityTitle": "Institute of Education Sciences (IES): National Center for Special Education Research (NCSER): Special Education Evidence Hubs, Assistance Listing Number (ALN) 84.324E",
+  "owningAgencyCode": "ED",
+  "docType": "synopsis",
+  "ost": "POSTED",
+  "synopsis": {
+   "opportunityId": 364435,
+   "agencyCode": "ED",
+   "synopsisDesc": "<p>Through the Special Education Evidence Hubs program, IES seeks to support a centralized mechanism to systematically document evidence gaps within high-priority topic areas relevant to improving outcomes of learners with or at risk for disabilities and create a structure and process for IES grantees funded to work on similar topics to align research efforts synergistically. Hubs funded under this program will ...",
+   "responseDate": "Mar 04, 2027 12:00:00 AM EST",
+   "responseDateDesc": "",
+   "responseDateStr": "2027-03-04-00-00-00",
+   "postingDate": "Dec 18, 2026 12:00:00 AM EST",
+   "postingDateStr": "2026-12-18-00-00-00",
+   "archiveDate": "Apr 03, 2027 12:00:00 AM EDT",
+   "archiveDateStr": "2027-04-03-00-00-00",
+   "costSharing": false,
+   "numberOfAwards": "4",
+   "awardCeiling": "7500000",
+   "awardCeilingFormatted": "7,500,000",
+   "awardFloor": "none",
+   "applicantEligibilityDesc": "Entities that have the ability and capacity to conduct scientifically valid research are eligible to apply. Eligible applicants include, but are not limited to, institutions of higher education and non-profit, for-profit, public, or private organizations and entities.",
+   "applicantTypes": [
+    {
+     "id": "25",
+     "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+    }
+   ],
+   "fundingInstruments": [
+    {
+     "id": "G",
+     "description": "Grant"
+    }
+   ],
+   "fundingActivityCategories": [
+    {
+     "id": "ED",
+     "description": "Education"
+    }
+   ],
+   "fundingDescLinkUrl": "https://ies.ed.gov/funding/grants/2027/special-education-evidence-hubs-program-84-324e"
+  },
+  "opportunityPkgs": [
+   {
+    "opportunityNumber": "ED-GRANTS-121826-002",
+    "openingDate": "2026-12-18",
+    "closingDate": "2027-03-04",
+    "gracePeriod": null
+   }
+  ]
+ }
+}

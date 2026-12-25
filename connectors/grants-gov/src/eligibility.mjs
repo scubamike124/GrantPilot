@@ -1,8 +1,8 @@
 // Grants.gov applicant-type codes (search2 `eligibilities` filter and the
 // `applicantTypes` array of fetchOpportunity). Labels are for display only and
-// were written from the public API guide from memory: UNVERIFIED against the live
-// API in this build (network to api.grants.gov was blocked). Matching is done on
-// the code, and the label from the live detail payload wins when present.
+// match the live search2 `eligibilities` facet as captured on 2026-12-25 (17 codes;
+// test/live-shape.test.mjs compares them). Matching is done on the code, and the
+// label from the live detail payload wins when present.
 
 export const APPLICANT_TYPE_LABELS = Object.freeze({
   "00": "State governments",
@@ -18,7 +18,7 @@ export const APPLICANT_TYPE_LABELS = Object.freeze({
   "13": "Nonprofits that do not have a 501(c)(3) status with the IRS, other than institutions of higher education",
   "20": "Private institutions of higher education",
   "21": "Individuals",
-  "22": "For-profit organizations other than small businesses",
+  "22": "For profit organizations other than small businesses",
   "23": "Small businesses",
   "25": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)",
   "99": "Unrestricted (i.e., open to any type of entity above), subject to any clarification in text field entitled \"Additional Information on Eligibility\"",

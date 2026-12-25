@@ -1,0 +1,55 @@
+{
+ "errorcode": 0,
+ "msg": "Webservice Succeeds",
+ "data": {
+  "id": 350230,
+  "revision": 3,
+  "opportunityNumber": "PD-24-1340",
+  "opportunityTitle": "Research in the Formation of Engineers (RFE)",
+  "owningAgencyCode": "NSF",
+  "docType": "synopsis",
+  "ost": "POSTED",
+  "synopsis": {
+   "opportunityId": 350230,
+   "agencyCode": "NSF",
+   "synopsisDesc": "<p>The NSF Engineering Directorate (ENG) has launched a multi-year initiative, the&nbsp;<em>Professional Formation of Engineers</em>, to create and support an innovative and inclusive engineering profession for the 21<sup>st</sup>&nbsp;century. Professional Formation of Engineers (PFE) refers to the formal and informal processes and value systems by which people become engineers. It also includes the ethical ...",
+   "responseDate": "Nov 10, 2076 12:00:00 AM EST",
+   "responseDateDesc": "Proposals accepted anytime",
+   "responseDateStr": "2076-11-10-00-00-00",
+   "postingDate": "Sep 17, 2023 12:00:00 AM EDT",
+   "postingDateStr": "2023-09-17-00-00-00",
+   "costSharing": false,
+   "estimatedFunding": "5600000",
+   "estimatedFundingFormatted": "5,600,000",
+   "awardCeiling": "none",
+   "awardFloor": "none",
+   "applicantTypes": [
+    {
+     "id": "99",
+     "description": "Unrestricted (i.e., open to any type of entity above), subject to any clarification in text field entitled \"Additional Information on Eligibility\""
+    }
+   ],
+   "fundingInstruments": [
+    {
+     "id": "G",
+     "description": "Grant"
+    }
+   ],
+   "fundingActivityCategories": [
+    {
+     "id": "ST",
+     "description": "Science and Technology and other Research and Development"
+    }
+   ],
+   "fundingDescLinkUrl": "http://www.nsf.gov/publications/pub_summ.jsp?ods_key=241340"
+  },
+  "opportunityPkgs": [
+   {
+    "opportunityNumber": "PD-24-1340",
+    "openingDate": "2023-09-17",
+    "closingDate": "2076-11-10",
+    "gracePeriod": 30
+   }
+  ]
+ }
+}

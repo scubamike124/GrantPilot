@@ -9,7 +9,7 @@ export const ALLOWED_PATHS = Object.freeze(["/search2", "/fetchOpportunity"]);
 export const MAX_ROWS = 100;
 
 export class GrantsGovError extends Error {
-  /** kind: 'upstream_unavailable' | 'rate_limited' | 'bad_response' | 'invalid_request' */
+  /** kind: 'upstream_unavailable' | 'rate_limited' | 'bad_response' | 'invalid_request' | 'not_found' */
   constructor(kind, message, extra = {}) {
     super(message);
     this.name = "GrantsGovError";
@@ -128,7 +128,14 @@ export function createClient({
       const id = Number(opportunityId);
       if (!Number.isInteger(id) || id <= 0) throw new GrantsGovError("invalid_request", "opportunityId must be a positive integer");
       const json = await post("/fetchOpportunity", { opportunityId: id });
-      return json.data ?? json;
+      const data = json.data ?? json;
+      // For an id that does not exist the live API answers 200 / errorcode 0 with an empty
+      // skeleton (no `id`) and an errorMessages entry. That is "gone", not "a detail".
+      if (data === null || typeof data !== "object" || data.id === undefined || data.id === null) {
+        const why = Array.isArray(data?.errorMessages) && data.errorMessages.length ? String(data.errorMessages[0]).slice(0, 200) : "no record returned";
+        throw new GrantsGovError("not_found", `Grants.gov has no opportunity ${id}: ${why}`);
+      }
+      return data;
     },
   };
 }
