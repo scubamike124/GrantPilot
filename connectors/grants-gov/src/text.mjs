@@ -20,6 +20,10 @@ const NAMED = {
 // Zero-width and soft-hyphen characters: invisible, but they break search and de-duplication.
 const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
 
+// The most of one field that is looked at. The tag patterns rescan to the end of the text for every
+// unclosed "<script", "<!--" or "<a", so their time grows with the square of the length.
+const MAX_INPUT_LENGTH = 200_000;
+
 function codePoint(n) {
   // Reject NUL, control characters (tab/newline/CR excepted), surrogates, non-characters and
   // out-of-range values instead of emitting junk.
@@ -53,10 +57,10 @@ function stripTags(input) {
 export function stripHtml(input, maxLen = 20_000) {
   if (typeof input !== "string") return null;
   // Strip, decode once, strip again: markup that arrives entity-encoded
-  // ("&lt;script&gt;") must not come back as a tag after decoding.
-  const text = stripTags(decodeEntities(stripTags(input)))
+  // ("&lt;script&gt;") must not come back as a tag after decoding. Invisible characters go
+  // before the second strip: "<" + zero-width space + "img ...>" is a tag once the space is gone.
+  const text = stripTags(decodeEntities(stripTags(input.slice(0, MAX_INPUT_LENGTH))).replace(INVISIBLE, ""))
     .replace(/\r\n?/g, "\n")
-    .replace(INVISIBLE, "")
     .replace(/\u00A0/g, " ")
     .replace(/[ \t]+/g, " ")
     .replace(/ ?\n ?/g, "\n")

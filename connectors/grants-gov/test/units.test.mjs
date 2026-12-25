@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseDateParts, easternEndOfDay, parseAmount, stripHtml, normalizeHit, statusAt, daysRemaining, isOpen, dedupe, eligibilityFor, normalizeApplicantTypes } from "../src/index.mjs";
+import { parseDateParts, easternEndOfDay, parseAmount, stripHtml, cleanText, normalizeHit, statusAt, daysRemaining, isOpen, dedupe, eligibilityFor, normalizeApplicantTypes } from "../src/index.mjs";
 import { fx, NOW } from "./helpers.mjs";
 
 test("dates: parses MM/DD/YYYY and ISO, rejects impossible dates", () => {
@@ -32,6 +32,65 @@ test("text: strips markup and scripts, keeps words", () => {
   assert.equal(t, "Hello & welcome");
   assert.equal(stripHtml(""), null);
   assert.equal(stripHtml(null), null);
+});
+
+test("text: an invisible character between '<' and the tag name does not let a tag through", () => {
+  const TAG = /<\/?[a-zA-Z][^>]*>/; // a complete tag
+  // each invisible character the connector removes, as itself and as the entity Grants.gov sends
+  const invisible = ["\u200B", "\u200C", "\u200D", "\u2060", "\u00AD", "\uFEFF", "&#8203;", "&#x200B;", "&#173;", "&#xAD;", "&#65279;", "&#xFEFF;", "&shy;", "&zwsp;"];
+  const shapes = [
+    (c) => `<${c}img src=x onerror=alert(1)>`,
+    (c) => `&lt;${c}img src=x onerror=alert(1)&gt;`,
+    (c) => `<${c}script>alert(1)</${c}script>`,
+    (c) => `<${c}svg onload=alert(1)>`,
+    (c) => `<${c}/${c}a${c} href=x>`,
+  ];
+  for (const c of invisible) {
+    for (const shape of shapes) {
+      const raw = `Funding for schools ${shape(c)} in rural areas`;
+      const where = JSON.stringify(raw);
+      // a description (multi-line text) and a title (single line)
+      assert.doesNotMatch(stripHtml(raw), TAG, `description: ${where}`);
+      assert.doesNotMatch(cleanText(raw), TAG, `title: ${where}`);
+      // and every text field of a record built from a search hit and its detail
+      const r = normalizeHit({ id: "1", title: raw, agency: raw }, { synopsis: { synopsisDesc: raw, applicantEligibilityDesc: raw, responseDateDesc: raw } }, NOW);
+      for (const field of ["title", "funder_name", "description", "eligibility_raw_text", "deadline_note"]) {
+        assert.ok(r[field].startsWith("Funding for schools"), `${field} keeps its words: ${where}`);
+        assert.doesNotMatch(r[field], TAG, `${field}: ${where}`);
+      }
+    }
+  }
+  assert.equal(stripHtml("Funding <\u200Bimg src=x onerror=alert(1)> for schools"), "Funding for schools");
+  assert.equal(cleanText("Funding <&#8203;img src=x onerror=alert(1)> for schools"), "Funding for schools");
+  // the characters still go from ordinary text, and a plain "<" in prose still stays
+  assert.equal(cleanText("A\u200BB&#8203;C\u00ADD\uFEFFE"), "ABCDE");
+  assert.equal(stripHtml("income <\u200B 200% of the poverty line"), "income < 200% of the poverty line");
+});
+
+test("text: only the first 200,000 characters of a field are looked at", () => {
+  // The tag patterns take time that grows with the square of the length, so a huge field must not reach them whole.
+  const filler = "word ".repeat(40_000); // exactly 200,000 characters
+  assert.equal(filler.length, 200_000);
+  assert.equal(stripHtml(filler + "TAIL", 300_000).includes("TAIL"), false, "what lies past the limit is not read");
+  assert.equal(stripHtml(filler.slice(5) + "KEPT ", 300_000).endsWith("KEPT"), true, "what lies inside it is");
+  assert.equal(cleanText("Title " + filler + "TAIL", 300_000).includes("TAIL"), false);
+  // a field of ordinary size is untouched by the limit
+  assert.equal(stripHtml("<p>" + "word ".repeat(3_000) + "end</p>").endsWith("end"), true);
+});
+
+test("dates: only a real month name is read as a month", () => {
+  for (const notADate of ["Marvelous 3, 2027", "Jane 5, 2027", "Mayday 1, 2027", "Juno 5, 2027", "Octopus 9, 2027", "Decimal 12, 2027 12:00:00 AM EST", "Septic 5, 2027", "Ma 3, 2027"]) {
+    assert.equal(parseDateParts(notADate), null, notADate);
+  }
+  const short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const full = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  for (let i = 0; i < 12; i++) {
+    assert.deepEqual(parseDateParts(`${short[i]} 9, 2027 12:00:00 AM EST`), { y: 2027, m: i + 1, d: 9 }, short[i]);
+    assert.deepEqual(parseDateParts(`${full[i]} 9, 2027`), { y: 2027, m: i + 1, d: 9 }, full[i]);
+  }
+  assert.deepEqual(parseDateParts("Sept. 5, 2027"), { y: 2027, m: 9, d: 5 });
+  assert.deepEqual(parseDateParts("DEC 31, 2076 12:00:00 AM EST"), { y: 2076, m: 12, d: 31 });
+  assert.equal(parseDateParts("February 30, 2027"), null, "an impossible date is still refused");
 });
 
 test("normalize: maps hit to canonical record with official source link", () => {

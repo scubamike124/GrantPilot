@@ -44,9 +44,10 @@ export function parseDateParts(value) {
     const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
     return validYmd(y, mo, d) ? { y, m: mo, d } : null;
   }
-  m = /^([A-Za-z]{3})[a-z]*\.? (\d{1,2}), (\d{4})(?:\D.*)?$/.exec(s);
+  // Real month names only, short or in full ("Sept." included): "Marvelous 3, 2027" is not a date in March.
+  m = /^(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.? (\d{1,2}), (\d{4})(?:\D.*)?$/i.exec(s);
   if (m) {
-    const [mo, d, y] = [MONTHS[m[1].toLowerCase()], Number(m[2]), Number(m[3])];
+    const [mo, d, y] = [MONTHS[m[1].slice(0, 3).toLowerCase()], Number(m[2]), Number(m[3])];
     return mo && validYmd(y, mo, d) ? { y, m: mo, d } : null;
   }
   return null;
